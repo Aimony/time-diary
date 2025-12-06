@@ -1,0 +1,103 @@
+name: 构建并发布 APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: 构建 Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 设置 Expo 和 EAS
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 构建 APK
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: 等待并下载构建产物
+        id: build
+        run: |
+          # 获取最新的构建 ID
+          BUILD_ID=$(eas build:list --platform android --status in-progress --limit 1 --json | jq -r '.[0].id')
+          echo "构建 ID: $BUILD_ID"
+
+          # 等待构建完成
+          eas build:view $BUILD_ID --json | jq -r '.status'
+          while [ "$(eas build:view $BUILD_ID --json | jq -r '.status')" == "in-progress" ] || [ "$(eas build:view $BUILD_ID --json | jq -r '.status')" == "in-queue" ]; do
+            echo "等待构建完成..."
+            sleep 30
+          done
+
+          # 获取构建状态
+          BUILD_STATUS=$(eas build:view $BUILD_ID --json | jq -r '.status')
+          echo "构建状态: $BUILD_STATUS"
+
+          if [ "$BUILD_STATUS" != "finished" ]; then
+            echo "构建失败"
+            exit 1
+          fi
+
+          # 下载 APK
+          BUILD_URL=$(eas build:view $BUILD_ID --json | jq -r '.artifacts.buildUrl')
+          echo "下载 URL: $BUILD_URL"
+          curl -L -o time-diary.apk "$BUILD_URL"
+
+          echo "apk_path=time-diary.apk" >> $GITHUB_OUTPUT
+
+      - name: 提取版本信息
+        id: version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: Release ${{ steps.version.outputs.tag }}
+          body: |
+            ## Time Diary ${{ steps.version.outputs.version }}
+
+            ### 下载
+            - [time-diary-${{ steps.version.outputs.version }}.apk](https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/time-diary-${{ steps.version.outputs.version }}.apk)
+
+            ### 安装说明
+            1. 下载 APK 文件
+            2. 在 Android 设备上启用"未知来源"安装
+            3. 安装并运行应用
+          files: |
+            time-diary.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 重命名 APK
+        run: |
+          mv time-diary.apk time-diary-${{ steps.version.outputs.version }}.apk
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: time-diary-${{ steps.version.outputs.version }}
+          path: time-diary-${{ steps.version.outputs.version }}.apk
+          retention-days: 30
