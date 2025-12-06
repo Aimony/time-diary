@@ -1,9 +1,12 @@
-import { DiaryEntry, MOCK_ENTRIES } from '@/constants/mockData';
-import { Box, HStack, Text, VStack } from '@gluestack-ui/themed';
+import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { FlatList } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
+import DiaryModal from '../../components/DiaryModal';
+import FloatingActionButton from '../../components/FloatingActionButton';
+import { DiaryEntry } from '../../constants/mockData';
+import { useDiary } from '../../context/DiaryContext';
 
 // Setup Chinese Locale for Calendar
 LocaleConfig.locales['zh'] = {
@@ -18,18 +21,48 @@ LocaleConfig.locales['zh'] = {
 LocaleConfig.defaultLocale = 'zh';
 
 export default function CalendarScreen() {
+    const { entries, addEntry, updateEntry, deleteEntry } = useDiary();
     const today = format(new Date(), 'yyyy-MM-dd');
     const [selectedDate, setSelectedDate] = useState(today);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedEntry, setSelectedEntry] = useState<DiaryEntry | null>(null);
+
+    const handleOpenCreate = () => {
+        setSelectedEntry(null);
+        setIsModalOpen(true);
+    };
+
+    const handleOpenEdit = (entry: DiaryEntry) => {
+        setSelectedEntry(entry);
+        setIsModalOpen(true);
+    };
+
+    const handleSave = (data: Omit<DiaryEntry, 'id'>) => {
+        if (selectedEntry) {
+            updateEntry(selectedEntry.id, data);
+        } else {
+            // Ensure the new entry has the selected date if we are adding from calendar view on a specific day?
+            // For now let's just use the modal's date which defaults to Today or whatever the user picked.
+            // Actually, it might be nice to pre-fill the selected date.
+            // But DiaryModal uses 'initialEntry'.
+            // Let's just use the default behavior for now (Today).
+            addEntry(data);
+        }
+    };
+
+    const handleDelete = (id: string) => {
+        deleteEntry(id);
+    };
 
     // Filter entries for selected date
     const selectedEntries = useMemo(() => {
-        return MOCK_ENTRIES.filter(entry => entry.date === selectedDate);
-    }, [selectedDate]);
+        return entries.filter(entry => entry.date === selectedDate);
+    }, [selectedDate, entries]);
 
     // Generate marked dates
     const markedDates = useMemo(() => {
         const marks: any = {};
-        MOCK_ENTRIES.forEach(entry => {
+        entries.forEach(entry => {
             marks[entry.date] = { marked: true, dotColor: '#00adf5' };
         });
 
@@ -41,25 +74,27 @@ export default function CalendarScreen() {
             disableTouchEvent: true
         };
         return marks;
-    }, [selectedDate]);
+    }, [selectedDate, entries]);
 
     const renderItem = ({ item }: { item: DiaryEntry }) => {
         return (
-            <Box
-                borderBottomWidth={1}
-                borderColor="$borderLight100"
-                bg="$white"
-                px="$4"
-                py="$4"
-            >
-                <VStack space="xs">
-                    <HStack justifyContent="space-between">
-                        <Text fontSize="$sm" color="$textDark500">{item.time}</Text>
-                        {item.location && <Text fontSize="$xs" color="$textDark400">📍 {item.location}</Text>}
-                    </HStack>
-                    <Text fontSize="$md" color="$textDark800">{item.content}</Text>
-                </VStack>
-            </Box>
+            <Pressable onPress={() => handleOpenEdit(item)}>
+                <Box
+                    borderBottomWidth={1}
+                    borderColor="$borderLight100"
+                    bg="$white"
+                    px="$4"
+                    py="$4"
+                >
+                    <VStack space="xs">
+                        <HStack justifyContent="space-between">
+                            <Text fontSize="$sm" color="$textDark500">{item.time}</Text>
+                            {item.location && <Text fontSize="$xs" color="$textDark400">📍 {item.location}</Text>}
+                        </HStack>
+                        <Text fontSize="$md" color="$textDark800">{item.content}</Text>
+                    </VStack>
+                </Box>
+            </Pressable>
         );
     };
 
@@ -105,8 +140,17 @@ export default function CalendarScreen() {
                             <Text color="$textDark400">No entries for this day.</Text>
                         </Box>
                     }
+                    contentContainerStyle={{ paddingBottom: 80 }}
                 />
             </Box>
+            <FloatingActionButton onPress={handleOpenCreate} />
+            <DiaryModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onSave={handleSave}
+                onDelete={handleDelete}
+                initialEntry={selectedEntry}
+            />
         </Box>
     );
 }

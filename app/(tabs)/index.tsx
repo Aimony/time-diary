@@ -1,12 +1,41 @@
-import { MOCK_ENTRIES } from '@/constants/mockData';
-import { groupEntriesByMonth } from '@/utils/groupEntries';
-import { Box, HStack, Text, VStack } from '@gluestack-ui/themed';
+import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
+import { useState } from 'react';
 import { SectionList } from 'react-native';
+import DiaryModal from '../../components/DiaryModal';
+import FloatingActionButton from '../../components/FloatingActionButton';
+import { DiaryEntry } from '../../constants/mockData';
+import { useDiary } from '../../context/DiaryContext';
+import { groupEntriesByMonth } from '../../utils/groupEntries';
 
 export default function TabOneScreen() {
-  const sections = groupEntriesByMonth(MOCK_ENTRIES);
+  const { entries, addEntry, updateEntry, deleteEntry } = useDiary();
+  const sections = groupEntriesByMonth(entries);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedEntry, setSelectedEntry] = useState<DiaryEntry | null>(null);
+
+  const handleOpenCreate = () => {
+    setSelectedEntry(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (entry: DiaryEntry) => {
+    setSelectedEntry(entry);
+    setIsModalOpen(true);
+  };
+
+  const handleSave = (data: Omit<DiaryEntry, 'id'>) => {
+    if (selectedEntry) {
+      updateEntry(selectedEntry.id, data);
+    } else {
+      addEntry(data);
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    deleteEntry(id);
+  };
 
   const renderSectionHeader = ({ section: { title } }: { section: { title: string } }) => (
     <Box bg="$backgroundLight0" px="$4" py="$3">
@@ -16,60 +45,62 @@ export default function TabOneScreen() {
     </Box>
   );
 
-  const renderItem = ({ item }: { item: typeof MOCK_ENTRIES[0] }) => {
+  const renderItem = ({ item }: { item: DiaryEntry }) => {
     const date = parseISO(item.date);
     const day = format(date, 'dd');
     const weekDay = format(date, 'EEE', { locale: zhCN });
 
     return (
-      <Box
-        borderBottomWidth={1}
-        borderColor="$borderLight100"
-        bg="$white"
-        px="$4"
-        py="$4"
-      >
-        <HStack space="md">
-          {/* Date Column */}
-          <VStack w="$16" alignItems="center">
-            <Text fontSize="$sm" color="$textDark500" fontWeight="$medium">
-              {weekDay}
-            </Text>
-            <Text fontSize="$2xl" fontWeight="$bold" color="$textDark900" lineHeight="$2xl">
-              {day}
-            </Text>
-            <Text fontSize="$xs" color="$textDark400">
-              {item.time}
-            </Text>
-          </VStack>
-
-          {/* Content Column */}
-          <VStack flex={1} space="xs">
-            <Text
-              fontSize="$md"
-              color="$textDark800"
-              numberOfLines={3}
-              ellipsizeMode="tail"
-            >
-              {item.content}
-            </Text>
-            {item.location && (
-              <Text fontSize="$xs" color="$textDark400">
-                📍 {item.location}
+      <Pressable onPress={() => handleOpenEdit(item)}>
+        <Box
+          borderBottomWidth={1}
+          borderColor="$borderLight100"
+          bg="$white"
+          px="$4"
+          py="$4"
+        >
+          <HStack space="md">
+            {/* Date Column */}
+            <VStack w="$16" alignItems="center">
+              <Text fontSize="$sm" color="$textDark500" fontWeight="$medium">
+                {weekDay}
               </Text>
-            )}
-            {item.tags && (
-              <HStack space="xs" flexWrap="wrap">
-                {item.tags.map(tag => (
-                  <Box key={tag} bg="$backgroundLight100" px="$2" py="$1" rounded="$sm">
-                    <Text fontSize="$xs" color="$primary500">#{tag}</Text>
-                  </Box>
-                ))}
-              </HStack>
-            )}
-          </VStack>
-        </HStack>
-      </Box>
+              <Text fontSize="$2xl" fontWeight="$bold" color="$textDark900" lineHeight="$2xl">
+                {day}
+              </Text>
+              <Text fontSize="$xs" color="$textDark400">
+                {item.time}
+              </Text>
+            </VStack>
+
+            {/* Content Column */}
+            <VStack flex={1} space="xs">
+              <Text
+                fontSize="$md"
+                color="$textDark800"
+                numberOfLines={3}
+                ellipsizeMode="tail"
+              >
+                {item.content}
+              </Text>
+              {item.location && (
+                <Text fontSize="$xs" color="$textDark400">
+                  📍 {item.location}
+                </Text>
+              )}
+              {item.tags && (
+                <HStack space="xs" flexWrap="wrap">
+                  {item.tags.map(tag => (
+                    <Box key={tag} bg="$backgroundLight100" px="$2" py="$1" rounded="$sm">
+                      <Text fontSize="$xs" color="$primary500">#{tag}</Text>
+                    </Box>
+                  ))}
+                </HStack>
+              )}
+            </VStack>
+          </HStack>
+        </Box>
+      </Pressable>
     );
   };
 
@@ -81,7 +112,15 @@ export default function TabOneScreen() {
         renderItem={renderItem}
         renderSectionHeader={renderSectionHeader}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
+        contentContainerStyle={{ paddingBottom: 80 }}
+      />
+      <FloatingActionButton onPress={handleOpenCreate} />
+      <DiaryModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSave={handleSave}
+        onDelete={handleDelete}
+        initialEntry={selectedEntry}
       />
     </Box>
   );

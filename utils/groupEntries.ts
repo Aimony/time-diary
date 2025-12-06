@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
-import { DiaryEntry } from './mockData';
+import { DiaryEntry } from '../constants/mockData';
 
 export interface GroupedEntries {
     title: string; // "2025-12" or "十二月 2025"
