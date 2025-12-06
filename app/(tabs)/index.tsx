@@ -1,13 +1,13 @@
+import DiaryModal from '@/components/DiaryModal';
+import FloatingActionButton from '@/components/FloatingActionButton';
+import { DiaryEntry } from '@/constants/mockData';
+import { useDiary } from '@/context/DiaryContext';
+import { groupEntriesByMonth } from '@/utils/groupEntries';
 import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { useState } from 'react';
 import { Alert, SectionList } from 'react-native';
-import DiaryModal from '../../components/DiaryModal';
-import FloatingActionButton from '../../components/FloatingActionButton';
-import { DiaryEntry } from '../../constants/mockData';
-import { useDiary } from '../../context/DiaryContext';
-import { groupEntriesByMonth } from '../../utils/groupEntries';
 
 export default function TabOneScreen() {
   const { entries, addEntry, updateEntry, deleteEntry } = useDiary();

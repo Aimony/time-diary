@@ -15,7 +15,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
     const [entries, setEntries] = useState<DiaryEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Initialize DB and load entries on mount
+    // 初始化数据库并在加载时获取日记条目
     useEffect(() => {
         const setup = async () => {
             try {
@@ -32,6 +32,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
         setup();
     }, []);
 
+    // 添加新日记
     const addEntry = async (newEntry: Omit<DiaryEntry, 'id'>) => {
         const entry: DiaryEntry = {
             ...newEntry,
@@ -47,6 +48,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    // 更新日记
     const updateEntry = async (id: string, updatedFields: Partial<DiaryEntry>) => {
         try {
             await updateEntryInDb(id, updatedFields);
@@ -58,6 +60,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    // 删除日记
     const deleteEntry = async (id: string) => {
         try {
             await deleteEntryFromDb(id);

@@ -1,12 +1,12 @@
+import DiaryModal from '@/components/DiaryModal';
+import FloatingActionButton from '@/components/FloatingActionButton';
+import { DiaryEntry } from '@/constants/mockData';
+import { useDiary } from '@/context/DiaryContext';
 import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { FlatList } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
-import DiaryModal from '../../components/DiaryModal';
-import FloatingActionButton from '../../components/FloatingActionButton';
-import { DiaryEntry } from '../../constants/mockData';
-import { useDiary } from '../../context/DiaryContext';
 
 // Setup Chinese Locale for Calendar
 LocaleConfig.locales['zh'] = {

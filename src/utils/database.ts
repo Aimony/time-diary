@@ -3,6 +3,7 @@ import { DiaryEntry } from '../constants/mockData';
 
 const db = SQLite.openDatabaseSync('diary.db');
 
+// 初始化数据库
 export const initDatabase = async () => {
     try {
         await db.execAsync(`
@@ -22,6 +23,7 @@ export const initDatabase = async () => {
     }
 };
 
+// 获取所有日记
 export const getEntries = async (): Promise<DiaryEntry[]> => {
     try {
         const allRows: any[] = await db.getAllAsync('SELECT * FROM diary_entries ORDER BY date DESC, time DESC');
@@ -36,6 +38,7 @@ export const getEntries = async (): Promise<DiaryEntry[]> => {
     }
 };
 
+// 添加日记到数据库
 export const addEntryToDb = async (entry: DiaryEntry) => {
     try {
         await db.runAsync(
@@ -54,6 +57,7 @@ export const addEntryToDb = async (entry: DiaryEntry) => {
     }
 };
 
+// 更新数据库中的日记
 export const updateEntryInDb = async (id: string, entry: Partial<DiaryEntry>) => {
     try {
         const fields = Object.keys(entry).filter(key => key !== 'id');
@@ -79,6 +83,7 @@ export const updateEntryInDb = async (id: string, entry: Partial<DiaryEntry>) =>
     }
 };
 
+// 从数据库删除日记
 export const deleteEntryFromDb = async (id: string) => {
     try {
         await db.runAsync('DELETE FROM diary_entries WHERE id = ?', id);

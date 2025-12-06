@@ -6,10 +6,14 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { LogBox } from 'react-native';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '../components/useColorScheme';
-import { DiaryProvider } from '../context/DiaryContext';
+// Ignore the warning about SafeAreaView as it likely comes from a dependency
+LogBox.ignoreLogs(['SafeAreaView has been deprecated']);
+
+import { DiaryProvider } from '@/context/DiaryContext';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -57,7 +61,7 @@ function RootLayoutNav() {
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+
           </Stack>
         </ThemeProvider>
       </DiaryProvider>
