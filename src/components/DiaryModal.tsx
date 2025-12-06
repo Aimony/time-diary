@@ -125,7 +125,7 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
         // For simplicity in this iteration, editing keeps original date/time unless we add pickers
         const entryData: Omit<DiaryEntry, 'id'> = {
             date: initialEntry ? initialEntry.date : (initialDate || format(now, 'yyyy-MM-dd')),
-            time: initialEntry ? initialEntry.time : format(now, 'HH:mm'),
+            time: initialEntry ? initialEntry.time : format(now, 'HH:mm:ss'),
             content,
             location: location.trim() || undefined,
             tags: tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0),
