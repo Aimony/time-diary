@@ -21,7 +21,10 @@ import {
     VStack
 } from '@gluestack-ui/themed';
 import { format } from 'date-fns';
+import * as Location from 'expo-location';
+import { MapPin } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { DiaryEntry } from '../constants/mockData';
 
 interface DiaryModalProps {
@@ -30,12 +33,14 @@ interface DiaryModalProps {
     onSave: (entry: Omit<DiaryEntry, 'id'>) => void;
     onDelete?: (id: string) => void;
     initialEntry?: DiaryEntry | null;
+    initialDate?: string;
 }
 
-export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialEntry }: DiaryModalProps) {
+export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialEntry, initialDate }: DiaryModalProps) {
     const [content, setContent] = useState('');
     const [location, setLocation] = useState('');
     const [tags, setTags] = useState('');
+    const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
     // Reset or populate form when modal opens or initialEntry changes
     useEffect(() => {
@@ -53,6 +58,65 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
         }
     }, [isOpen, initialEntry]);
 
+    const handleGetLocation = async () => {
+        setIsLoadingLocation(true);
+        try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== 'granted') {
+                Alert.alert('Permission denied', 'Permission to access location was denied');
+                return;
+            }
+
+            // Try to get last known position first for speed
+            let location = await Location.getLastKnownPositionAsync({});
+
+            // If no last known position, fetch current with timeout logic
+            if (!location) {
+                location = await Location.getCurrentPositionAsync({
+                    accuracy: Location.Accuracy.Balanced,
+                    timeInterval: 5000 // waiting 5 seconds
+                });
+            }
+
+            if (!location) {
+                throw new Error('Could not fetch location');
+            }
+
+            // Attempt Geocoding
+            try {
+                const address = await Location.reverseGeocodeAsync({
+                    latitude: location.coords.latitude,
+                    longitude: location.coords.longitude
+                });
+
+                if (address && address.length > 0) {
+                    const addr = address[0];
+                    // Customize address format for China/Generic context
+                    // e.g. "Chaoyang District, Beijing" or "Street, City"
+                    const parts = [addr.city || addr.region, addr.district || addr.subregion, addr.street].filter(Boolean);
+                    // Remove duplicates
+                    const uniqueParts = [...new Set(parts)];
+                    const locationString = uniqueParts.join(', ');
+                    setLocation(locationString || `${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}`);
+                } else {
+                    // Fallback to coordinates
+                    setLocation(`${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}`);
+                }
+            } catch (geoError) {
+                console.warn('Geocoding failed:', geoError);
+                // If geocoding fails (e.g. no Google Play Services), use coordinates
+                setLocation(`${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}`);
+                Alert.alert('Address unavailable', 'Could not get address from coordinates. Using Lat/Long instead.');
+            }
+
+        } catch (error: any) {
+            console.error('Location Error:', error);
+            Alert.alert('Error fetching location', error.message || 'Unknown error occurred');
+        } finally {
+            setIsLoadingLocation(false);
+        }
+    };
+
     const handleSave = () => {
         if (!content.trim()) return;
 
@@ -60,7 +124,7 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
         // Use existing date/time if editing, or current if submitting new
         // For simplicity in this iteration, editing keeps original date/time unless we add pickers
         const entryData: Omit<DiaryEntry, 'id'> = {
-            date: initialEntry ? initialEntry.date : format(now, 'yyyy-MM-dd'),
+            date: initialEntry ? initialEntry.date : (initialDate || format(now, 'yyyy-MM-dd')),
             time: initialEntry ? initialEntry.time : format(now, 'HH:mm'),
             content,
             location: location.trim() || undefined,
@@ -110,6 +174,14 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
                                     value={location}
                                     onChangeText={setLocation}
                                 />
+                                <Button
+                                    variant="link"
+                                    onPress={handleGetLocation}
+                                    isDisabled={isLoadingLocation}
+                                    p="$2"
+                                >
+                                    <Icon as={MapPin} size="md" color="$primary500" />
+                                </Button>
                             </Input>
                         </FormControl>
 

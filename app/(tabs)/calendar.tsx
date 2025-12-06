@@ -150,6 +150,7 @@ export default function CalendarScreen() {
                 onSave={handleSave}
                 onDelete={handleDelete}
                 initialEntry={selectedEntry}
+                initialDate={selectedDate}
             />
         </Box>
     );

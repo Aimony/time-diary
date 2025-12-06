@@ -2,7 +2,7 @@ import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { useState } from 'react';
-import { SectionList } from 'react-native';
+import { Alert, SectionList } from 'react-native';
 import DiaryModal from '../../components/DiaryModal';
 import FloatingActionButton from '../../components/FloatingActionButton';
 import { DiaryEntry } from '../../constants/mockData';
@@ -51,7 +51,19 @@ export default function TabOneScreen() {
     const weekDay = format(date, 'EEE', { locale: zhCN });
 
     return (
-      <Pressable onPress={() => handleOpenEdit(item)}>
+      <Pressable
+        onPress={() => handleOpenEdit(item)}
+        onLongPress={() => {
+          Alert.alert(
+            "Delete Entry",
+            "Are you sure you want to delete this entry?",
+            [
+              { text: "Cancel", style: "cancel" },
+              { text: "Delete", onPress: () => handleDelete(item.id), style: "destructive" }
+            ]
+          );
+        }}
+      >
         <Box
           borderBottomWidth={1}
           borderColor="$borderLight100"
