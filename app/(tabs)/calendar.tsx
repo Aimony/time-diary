@@ -5,7 +5,7 @@ import { useDiary } from '@/context/DiaryContext';
 import { Box, HStack, Pressable, Text, VStack } from '@gluestack-ui/themed';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, useColorScheme } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 
 // Setup Chinese Locale for Calendar
@@ -21,6 +21,8 @@ LocaleConfig.locales['zh'] = {
 LocaleConfig.defaultLocale = 'zh';
 
 export default function CalendarScreen() {
+    const colorScheme = useColorScheme();
+    const isDark = colorScheme === 'dark';
     const { entries, addEntry, updateEntry, deleteEntry } = useDiary();
     const today = format(new Date(), 'yyyy-MM-dd');
     const [selectedDate, setSelectedDate] = useState(today);
@@ -81,17 +83,17 @@ export default function CalendarScreen() {
             <Pressable onPress={() => handleOpenEdit(item)}>
                 <Box
                     borderBottomWidth={1}
-                    borderColor="$borderLight100"
-                    bg="$white"
+                    borderColor={isDark ? '$borderDark800' : '$borderLight100'}
+                    bg={isDark ? '$backgroundDark900' : '$white'}
                     px="$4"
                     py="$4"
                 >
                     <VStack space="xs">
                         <HStack justifyContent="space-between">
-                            <Text fontSize="$sm" color="$textDark500">{item.time}</Text>
-                            {item.location && <Text fontSize="$xs" color="$textDark400">📍 {item.location}</Text>}
+                            <Text fontSize="$sm" color={isDark ? '$textLight400' : '$textDark500'}>{item.time}</Text>
+                            {item.location && <Text fontSize="$xs" color={isDark ? '$textLight500' : '$textDark400'}>📍 {item.location}</Text>}
                         </HStack>
-                        <Text fontSize="$md" color="$textDark800">{item.content}</Text>
+                        <Text fontSize="$md" color={isDark ? '$textLight100' : '$textDark800'}>{item.content}</Text>
                     </VStack>
                 </Box>
             </Pressable>
@@ -99,7 +101,7 @@ export default function CalendarScreen() {
     };
 
     return (
-        <Box flex={1} bg="$backgroundLight0">
+        <Box flex={1} bg={isDark ? '$backgroundDark950' : '$backgroundLight0'}>
             <Calendar
                 // Initially visible month
                 current={today}
@@ -118,16 +120,27 @@ export default function CalendarScreen() {
                 // Enable swiping dates
                 enableSwipeMonths={true}
                 markedDates={markedDates}
+                key={colorScheme} // Force re-render on theme change
                 theme={{
-                    todayTextColor: '#00adf5',
+                    calendarBackground: colorScheme === 'dark' ? '#0f0f0f' : '#ffffff', // $backgroundDark950 approx
+                    textSectionTitleColor: colorScheme === 'dark' ? '#a6a6a6' : '#b6c1cd',
                     selectedDayBackgroundColor: '#00adf5',
+                    selectedDayTextColor: '#ffffff',
+                    todayTextColor: '#00adf5',
+                    dayTextColor: colorScheme === 'dark' ? '#f0f0f0' : '#2d4150',
+                    textDisabledColor: colorScheme === 'dark' ? '#404040' : '#d9e1e8',
+                    dotColor: '#00adf5',
+                    selectedDotColor: '#ffffff',
                     arrowColor: '#00adf5',
+                    disabledArrowColor: '#d9e1e8',
+                    monthTextColor: colorScheme === 'dark' ? '#f0f0f0' : '#2d4150',
+                    indicatorColor: '#00adf5',
                 }}
             />
 
             <Box flex={1} mt="$4">
-                <Box px="$4" py="$2" bg="$backgroundLight100">
-                    <Text fontSize="$sm" fontWeight="$bold" color="$textDark500">
+                <Box px="$4" py="$2" bg={isDark ? '$backgroundDark900' : '$backgroundLight100'}>
+                    <Text fontSize="$sm" fontWeight="$bold" color={isDark ? '$textLight300' : '$textDark500'}>
                         {selectedDate} ({selectedEntries.length})
                     </Text>
                 </Box>
@@ -137,7 +150,7 @@ export default function CalendarScreen() {
                     renderItem={renderItem}
                     ListEmptyComponent={
                         <Box py="$10" alignItems="center">
-                            <Text color="$textDark400">No entries for this day.</Text>
+                            <Text color={isDark ? '$textLight400' : '$textDark400'}>No entries for this day.</Text>
                         </Box>
                     }
                     contentContainerStyle={{ paddingBottom: 80 }}

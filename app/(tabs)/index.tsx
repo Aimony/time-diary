@@ -3,14 +3,18 @@ import FloatingActionButton from '@/components/FloatingActionButton';
 import { DiaryEntry } from '@/constants/mockData';
 import { useDiary } from '@/context/DiaryContext';
 import { groupEntriesByMonth } from '@/utils/groupEntries';
-import { Box, HStack, Icon, Input, InputField, InputIcon, InputSlot, Pressable, SearchIcon, Text, TrashIcon, VStack } from '@gluestack-ui/themed';
+import { Box, CloseIcon, HStack, Icon, Input, InputField, InputIcon, InputSlot, Pressable, SearchIcon, Text, TrashIcon, VStack } from '@gluestack-ui/themed';
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { useState } from 'react';
 import { Alert, SectionList } from 'react-native';
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
 
+import { useColorScheme } from 'react-native';
+
 export default function TabOneScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
   const { entries, addEntry, updateEntry, deleteEntry } = useDiary();
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,8 +76,8 @@ export default function TabOneScreen() {
   };
 
   const renderSectionHeader = ({ section: { title } }: { section: { title: string } }) => (
-    <Box bg="$backgroundLight0" px="$4" py="$3">
-      <Text fontSize="$2xl" fontWeight="$bold" color="$textDark900">
+    <Box bg={isDark ? '$backgroundDark950' : '$backgroundLight0'} px="$4" py="$3">
+      <Text fontSize="$2xl" fontWeight="$bold" color={isDark ? '$textLight50' : '$textDark900'}>
         {title}
       </Text>
     </Box>
@@ -90,25 +94,25 @@ export default function TabOneScreen() {
       >
         <Pressable
           onPress={() => handleOpenEdit(item)}
-          bg="$backgroundLight0"
+          bg={isDark ? '$backgroundDark950' : '$backgroundLight0'}
         >
           <Box
             borderBottomWidth={1}
-            borderColor="$borderLight100"
-            bg="$white"
+            borderColor={isDark ? '$borderDark800' : '$borderLight100'}
+            bg={isDark ? '$backgroundDark900' : '$white'}
             px="$4"
             py="$4"
           >
             <HStack space="md">
               {/* Date Column */}
               <VStack w="$16" alignItems="center">
-                <Text fontSize="$sm" color="$textDark500" fontWeight="$medium">
+                <Text fontSize="$sm" color={isDark ? '$textLight400' : '$textDark500'} fontWeight="$medium">
                   {weekDay}
                 </Text>
-                <Text fontSize="$2xl" fontWeight="$bold" color="$textDark900" lineHeight="$2xl">
+                <Text fontSize="$2xl" fontWeight="$bold" color={isDark ? '$textLight50' : '$textDark900'} lineHeight="$2xl">
                   {day}
                 </Text>
-                <Text fontSize="$xs" color="$textDark400">
+                <Text fontSize="$xs" color={isDark ? '$textLight500' : '$textDark400'}>
                   {item.time}
                 </Text>
               </VStack>
@@ -117,22 +121,22 @@ export default function TabOneScreen() {
               <VStack flex={1} space="xs">
                 <Text
                   fontSize="$md"
-                  color="$textDark800"
+                  color={isDark ? '$textLight100' : '$textDark800'}
                   numberOfLines={3}
                   ellipsizeMode="tail"
                 >
                   {item.content}
                 </Text>
                 {item.location && (
-                  <Text fontSize="$xs" color="$textDark400">
+                  <Text fontSize="$xs" color={isDark ? '$textLight400' : '$textDark400'}>
                     📍 {item.location}
                   </Text>
                 )}
                 {item.tags && (
                   <HStack space="xs" flexWrap="wrap">
                     {item.tags.map(tag => (
-                      <Box key={tag} bg="$backgroundLight100" px="$2" py="$1" rounded="$sm">
-                        <Text fontSize="$xs" color="$primary500">#{tag}</Text>
+                      <Box key={tag} bg={isDark ? '$backgroundDark800' : '$backgroundLight100'} px="$2" py="$1" rounded="$sm">
+                        <Text fontSize="$xs" color={isDark ? '$primary400' : '$primary500'}>#{tag}</Text>
                       </Box>
                     ))}
                   </HStack>
@@ -147,17 +151,24 @@ export default function TabOneScreen() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Box flex={1} bg="$backgroundLight0">
-        <Box px="$4" py="$2" bg="$white">
-          <Input>
+      <Box flex={1} bg={isDark ? '$backgroundDark950' : '$backgroundLight0'}>
+        <Box px="$4" py="$2" bg={isDark ? '$backgroundDark900' : '$white'}>
+          <Input borderColor={isDark ? '$borderDark700' : '$borderLight300'}>
             <InputSlot pl="$3">
-              <InputIcon as={SearchIcon} />
+              <InputIcon as={SearchIcon} color={isDark ? '$textLight400' : '$textDark400'} />
             </InputSlot>
             <InputField
               placeholder="Search diaries..."
               value={searchQuery}
               onChangeText={setSearchQuery}
+              color={isDark ? '$textLight50' : '$textDark900'}
+              placeholderTextColor={isDark ? '$textLight400' : '$textLight500'}
             />
+            {searchQuery.length > 0 && (
+              <InputSlot pr="$3" onPress={() => setSearchQuery('')}>
+                <InputIcon as={CloseIcon} color={isDark ? '$textLight400' : '$textDark400'} />
+              </InputSlot>
+            )}
           </Input>
         </Box>
         <SectionList

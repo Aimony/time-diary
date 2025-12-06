@@ -36,7 +36,11 @@ interface DiaryModalProps {
     initialDate?: string;
 }
 
+import { useColorScheme } from 'react-native';
+
 export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialEntry, initialDate }: DiaryModalProps) {
+    const colorScheme = useColorScheme();
+    const isDark = colorScheme === 'dark';
     const [content, setContent] = useState('');
     const [location, setLocation] = useState('');
     const [tags, setTags] = useState('');
@@ -142,37 +146,41 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
             finalFocusRef={undefined}
         >
             <ModalBackdrop />
-            <ModalContent>
+            <ModalContent bg={isDark ? '$backgroundDark900' : '$white'}>
                 <ModalHeader>
-                    <Heading size="lg">{initialEntry ? 'Edit Entry' : 'New Entry'}</Heading>
+                    <Heading size="lg" color={isDark ? '$textLight50' : '$textDark900'}>{initialEntry ? 'Edit Entry' : 'New Entry'}</Heading>
                     <ModalCloseButton>
-                        <Icon as={CloseIcon} />
+                        <Icon as={CloseIcon} color={isDark ? '$textLight400' : '$textDark500'} />
                     </ModalCloseButton>
                 </ModalHeader>
                 <ModalBody>
                     <VStack space="md">
                         <FormControl>
                             <FormControlLabel mb="$1">
-                                <FormControlLabelText>Content</FormControlLabelText>
+                                <FormControlLabelText color={isDark ? '$textLight200' : '$textDark700'}>Content</FormControlLabelText>
                             </FormControlLabel>
-                            <Textarea size="md" isReadOnly={false} isInvalid={false} isDisabled={false} w="$full">
+                            <Textarea size="md" isReadOnly={false} isInvalid={false} isDisabled={false} w="$full" borderColor={isDark ? '$borderDark700' : '$borderLight200'}>
                                 <TextareaInput
                                     placeholder="What's on your mind?"
                                     value={content}
                                     onChangeText={setContent}
+                                    color={isDark ? '$textLight50' : '$textDark900'}
+                                    placeholderTextColor={isDark ? '$textLight400' : '$textLight500'}
                                 />
                             </Textarea>
                         </FormControl>
 
                         <FormControl>
                             <FormControlLabel mb="$1">
-                                <FormControlLabelText>Location</FormControlLabelText>
+                                <FormControlLabelText color={isDark ? '$textLight200' : '$textDark700'}>Location</FormControlLabelText>
                             </FormControlLabel>
-                            <Input>
+                            <Input borderColor={isDark ? '$borderDark700' : '$borderLight200'}>
                                 <InputField
                                     placeholder="Where are you?"
                                     value={location}
                                     onChangeText={setLocation}
+                                    color={isDark ? '$textLight50' : '$textDark900'}
+                                    placeholderTextColor={isDark ? '$textLight400' : '$textLight500'}
                                 />
                                 <Button
                                     variant="link"
@@ -187,13 +195,15 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
 
                         <FormControl>
                             <FormControlLabel mb="$1">
-                                <FormControlLabelText>Tags</FormControlLabelText>
+                                <FormControlLabelText color={isDark ? '$textLight200' : '$textDark700'}>Tags</FormControlLabelText>
                             </FormControlLabel>
-                            <Input>
+                            <Input borderColor={isDark ? '$borderDark700' : '$borderLight200'}>
                                 <InputField
                                     placeholder="Comma separated tags (e.g. work, happy)"
                                     value={tags}
                                     onChangeText={setTags}
+                                    color={isDark ? '$textLight50' : '$textDark900'}
+                                    placeholderTextColor={isDark ? '$textLight400' : '$textLight500'}
                                 />
                             </Input>
                         </FormControl>
@@ -205,8 +215,9 @@ export default function DiaryModal({ isOpen, onClose, onSave, onDelete, initialE
                         action="secondary"
                         mr="$3"
                         onPress={onClose}
+                        borderColor={isDark ? '$borderDark700' : '$borderLight300'}
                     >
-                        <ButtonText>Cancel</ButtonText>
+                        <ButtonText color={isDark ? '$textLight300' : '$textDark700'}>Cancel</ButtonText>
                     </Button>
                     <Button
                         size="md"
